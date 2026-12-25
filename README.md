@@ -67,6 +67,30 @@ The same set in Arabic, turned around by the tool:
 - Files go into fastlane's folders, or plain ones. Google Play's alt texts come along. In a Fastfile, `fastlane add_plugin app_store_screenshots` adds the actions ([its README](https://github.com/founden-bot/app-store-screenshots/tree/main/fastlane-plugin)).
 - `check` judges any store pictures by both stores' rules, for free: size, transparency, file type, weight and how many.
 
+
+## GitHub Actions
+
+Generate and validate all App Store and Google Play screenshots in CI before `fastlane deliver` or `supply`:
+
+```yaml
+- uses: actions/setup-node@v4
+  with:
+    node-version: "22"
+- uses: founden-bot/app-store-screenshots@v1
+  with:
+    command: make
+    key: ${{ secrets.STORE_PICTURES_KEY }}
+```
+
+Or validate any existing screenshot folder against both stores' size, transparency, file-type and weight rules for free on every pull request:
+
+```yaml
+- uses: founden-bot/app-store-screenshots@v1
+  with:
+    command: check
+    dir: fastlane
+```
+
 ## Your screenshots stay with you
 
 The pictures are drawn on your computer. The tool gets its fonts from jsDelivr, and `buy` opens a checkout at snapapp.im with a fingerprint of your app's name (a short code that tells whether a key fits, not the name itself). Nothing else is sent. There are no analytics.

@@ -1,0 +1,84 @@
+name: "App Store & Google Play Screenshots"
+description: "Generate, localize, and validate App Store and Google Play screenshots in every required device size in CI."
+author: "SnapApp"
+branding:
+  icon: "smartphone"
+  color: "blue"
+
+inputs:
+  command:
+    description: "CLI subcommand to run: make (generate + validate all sizes and languages) or check (validate existing screenshots for free)."
+    required: false
+    default: "make"
+  file:
+    description: "Path to store-pictures.json (used by make)."
+    required: false
+    default: "store-pictures.json"
+  dir:
+    description: "Folder to validate when command is check (defaults to fastlane or current directory)."
+    required: false
+    default: ""
+  out:
+    description: "Output directory for make (defaults to the folder of store-pictures.json)."
+    required: false
+    default: ""
+  folders:
+    description: "Folder layout for make: fastlane or plain."
+    required: false
+    default: "fastlane"
+  jpeg:
+    description: "Output JPEG instead of PNG (true or false)."
+    required: false
+    default: "false"
+  allow-missing:
+    description: "Fall back to source language captions when a translation is missing (true or false)."
+    required: false
+    default: "false"
+  key:
+    description: "Optional STORE_PICTURES_KEY license key to remove the preview mark."
+    required: false
+    default: ""
+  working-directory:
+    description: "Working directory in which to run app-store-screenshots."
+    required: false
+    default: "."
+  version:
+    description: "npm version or dist-tag of app-store-screenshots to run."
+    required: false
+    default: "latest"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run app-store-screenshots
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        STORE_PICTURES_KEY: ${{ inputs.key }}
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_DIR: ${{ inputs.dir }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_FOLDERS: ${{ inputs.folders }}
+        INPUT_JPEG: ${{ inputs.jpeg }}
+        INPUT_ALLOW_MISSING: ${{ inputs.allow-missing }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        PKG="app-store-screenshots@${INPUT_VERSION}"
+        if [[ "$INPUT_COMMAND" == "check" ]]; then
+          if [[ -n "$INPUT_DIR" ]]; then
+            npx -y "$PKG" check "$INPUT_DIR"
+          else
+            npx -y "$PKG" check
+          fi
+        elif [[ "$INPUT_COMMAND" == "make" ]]; then
+          ARGS=(make --file "$INPUT_FILE" --folders "$INPUT_FOLDERS")
+          [[ -n "$INPUT_OUT" ]] && ARGS+=(--out "$INPUT_OUT")
+          [[ "$INPUT_JPEG" == "true" ]] && ARGS+=(--jpeg)
+          [[ "$INPUT_ALLOW_MISSING" == "true" ]] && ARGS+=(--allow-missing)
+          npx -y "$PKG" "${ARGS[@]}"
+        else
+          echo "::error::Unsupported command '$INPUT_COMMAND'. Use 'make' or 'check'."
+          exit 1
+        fi
