@@ -31,6 +31,14 @@ adb exec-out screencap -p > screenshots/en-US/android/1-home.png
 
 Folders and names say what a file is: `screenshots/<language>/<device>/<screen>.png`. The language and device folders may be left out: the device is then read from the size, and one set of screenshots serves every language. The same screen has the same name everywhere. fastlane's own names (`iPhone 17 Pro Max-01Home.png`) are read too, and `tablet-7/` and `tablet-10/` keep the two tablet sizes apart. Screenshots of an app that is translated look far better in their own language than English ones under a translated headline.
 
+An app that is already in a store, with nobody's raw screenshots at hand, can start from its own store page:
+
+```sh
+npx app-store-screenshots init --from "https://apps.apple.com/us/app/name/id123456789"   # or a Google Play link
+```
+
+It puts that page's pictures into `store-page/`, with the app's name and icon, and prints how the page describes the app. Look at each picture: only bare screenshots can be used. Delete the ones that already carry a headline or a drawn device, take their names out of `pictures`, and tell the person what is left. Fresh screenshots of the current version are better whenever you can take them. Only do this for the person's own app.
+
 ## 2. The set
 
 ```sh

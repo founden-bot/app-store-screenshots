@@ -39,6 +39,14 @@ function round(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) 
 }
 export const roundPath = round;
 
+/** Draws an image, or a part of it, with round corners. Filled as a pattern and not clipped: Chrome leaves a clipped edge in steps on the canvas these files are made on. */
+export function drawRounded(ctx: Ctx, image: CanvasImageSource, x: number, y: number, w: number, h: number, r: number, part?: { x: number; y: number; w: number; h: number }) {
+  const { width, height } = image as { width: number; height: number }, from = part ?? { x: 0, y: 0, w: width, h: height };
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  round(ctx, x, y, w, h, r); ctx.fillStyle = ctx.createPattern(image, "no-repeat")!;
+  ctx.translate(x, y); ctx.scale(w / from.w, h / from.h); ctx.translate(-from.x, -from.y); ctx.fill(); ctx.restore();
+}
+
 const METAL: Record<Finish, [string, string, string]> = { graphite: ["#17181b", "#8d9097", "#3a3c41"], silver: ["#8f949c", "#fdfdfe", "#c9cdd3"] };
 
 /** Draws the device and hands back where its screen is (in the turned coordinates), for what lies over it. */
@@ -70,11 +78,7 @@ export function drawDevice(ctx: Ctx, shot: Shot, at: Placed, look: Look): { x: n
     ctx.fillStyle = shine; round(ctx, x, y, w, h, outer); ctx.fill();
     ctx.fillStyle = "#08080a"; round(ctx, x + metal, y + metal, w - 2 * metal, h - 2 * metal, outer - metal); ctx.fill();
   }
-  ctx.save();
-  round(ctx, sx, sy, sw, sh, screenRadius); ctx.clip();
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(shot.image, sx, sy, sw, sh);
-  ctx.restore();
+  drawRounded(ctx, shot.image, sx, sy, sw, sh, screenRadius);
   if (!framed && look.edge) { ctx.strokeStyle = look.edge; ctx.lineWidth = (look.edgeWidth ?? 0.003) * unit; const o = ctx.lineWidth / 2; round(ctx, sx - o, sy - o, sw + 2 * o, sh + 2 * o, screenRadius + o); ctx.stroke(); }
 
   if (framed && shot.device === "iphone" && ISLAND.has(`${Math.min(shot.width, shot.height)}x${Math.max(shot.width, shot.height)}`)) {

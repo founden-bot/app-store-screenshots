@@ -13,6 +13,8 @@ export type Words = Record<string, string>;
 export interface ProjectPicture { /** Name of the raw screenshot, without its folder and extension. */ screen: string; caption: Words; sub?: Words; layout?: Layout; focus?: Focus }
 export interface Project {
   app: string;
+  /** The store page it was started from: "id123456789" or a package name. */
+  from?: string;
   /** The language the words were written in first. */
   source: string;
   languages: string[];

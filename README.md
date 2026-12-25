@@ -33,6 +33,14 @@ npx app-store-screenshots preview --styles
 npx app-store-screenshots make
 ```
 
+Is the app in a store already, with plain screenshots? Then its link is enough to start:
+
+```sh
+npx app-store-screenshots init --from "https://apps.apple.com/us/app/name/id123456789"   # or a Google Play link
+```
+
+It takes the pictures, the name and the icon from that page. Look at them first: pictures that already carry a headline cannot be used.
+
 Screenshots from fastlane's `snapshot` and `screengrab` are read as they are: `--screens fastlane`.
 
 Prefer a page to a terminal? The same maker runs in your browser at [snapapp.im/app-store-screenshots](https://snapapp.im/app-store-screenshots), and there it can translate the words for you.

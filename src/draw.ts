@@ -4,7 +4,7 @@
  * Planned as a whole: the headline has one size through the set and every device stands at the same height, because that is
  * what makes ten pictures one set. The longest caption decides, so German and Tamil fit without anybody moving a box.
  */
-import { deviceHeight, drawDevice, roundPath, scaleOf, type Placed, type Shot } from "./device";
+import { deviceHeight, drawDevice, drawRounded, roundPath, scaleOf, type Placed, type Shot } from "./device";
 import { facesFor } from "./fonts";
 import { FEATURE, type Language } from "./stores";
 import { drawMark, styleOf, themeOf, type Layout, type Style, type Theme } from "./styles";
@@ -153,9 +153,8 @@ function lift(ctx: Ctx, shot: Shot, f: Focus, screen: { x: number; y: number; w:
   const w0 = f.w * screen.w, h0 = f.h * screen.h, grow = Math.min(1.28, Math.max(1.06, (W * 0.93) / w0)), w = w0 * grow, h = h0 * grow;
   const cx = Math.min(W * 0.965 - w / 2, Math.max(W * 0.035 + w / 2, screen.x + (f.x + f.w / 2) * screen.w)), cy = screen.y + (f.y + f.h / 2) * screen.h, x = cx - w / 2, y = cy - h / 2, r = Math.min(w, h) * 0.16;
   ctx.save(); ctx.shadowColor = theme.shadow; ctx.shadowBlur = W * 0.075 * scaleOf(ctx); ctx.shadowOffsetY = W * 0.025 * scaleOf(ctx); ctx.fillStyle = "#fff"; roundPath(ctx, x, y, w, h, Math.min(r, W * 0.035)); ctx.fill(); ctx.restore();
-  ctx.save(); roundPath(ctx, x, y, w, h, Math.min(r, W * 0.035)); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const { width: iw, height: ih } = shot.image as { width: number; height: number }; // a preview draws from a smaller copy of the screenshot
-  ctx.drawImage(shot.image, f.x * iw, f.y * ih, f.w * iw, f.h * ih, x, y, w, h); ctx.restore();
+  drawRounded(ctx, shot.image, x, y, w, h, Math.min(r, W * 0.035), { x: f.x * iw, y: f.y * ih, w: f.w * iw, h: f.h * ih });
 }
 
 export interface FeatureInput { style: string; color: string; background?: string; frame?: boolean; language: Language; words: string; shots: Shot[]; icon?: { image: CanvasImageSource; width: number; height: number } }
@@ -178,7 +177,7 @@ export function drawFeature(ctx: Ctx, { input, style, head, theme }: FeaturePlan
   if (lying) place(first, 830, 110, 520, -3);
   else if (first) { if (second && second.height > second.width) place(second, 872, 96, 205, 7); place(first, 690, 54, 226, -5); }
   const icon = 84, tall = head.height + (input.icon ? icon + 26 : 0), top = (H - tall) / 2, x = flip(72);
-  if (input.icon) { ctx.save(); roundPath(ctx, rtl ? x - icon : x, top, icon, icon, icon * 0.24); ctx.clip(); ctx.imageSmoothingQuality = "high"; ctx.drawImage(input.icon.image, rtl ? x - icon : x, top, icon, icon); ctx.restore(); }
+  if (input.icon) drawRounded(ctx, input.icon.image, rtl ? x - icon : x, top, icon, icon, icon * 0.24);
   drawBlock(ctx, head, x, top + (input.icon ? icon + 26 : 0), "start", theme.ink, theme.strong);
   if (mark) drawMark(ctx, W, H, mark);
   ctx.restore();

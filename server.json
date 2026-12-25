@@ -5,8 +5,8 @@
   "description": "Raw app screenshots in, App Store and Google Play pictures out: every size, language, rule-checked.",
   "websiteUrl": "https://snapapp.im/app-store-screenshots",
   "repository": { "url": "https://github.com/founden-bot/app-store-screenshots", "source": "github" },
-  "version": "1.1.1",
+  "version": "1.2.0",
   "packages": [
-    { "registryType": "npm", "identifier": "app-store-screenshots", "version": "1.1.1", "runtimeHint": "npx", "transport": { "type": "stdio" }, "packageArguments": [{ "type": "positional", "value": "mcp" }] }
+    { "registryType": "npm", "identifier": "app-store-screenshots", "version": "1.2.0", "runtimeHint": "npx", "transport": { "type": "stdio" }, "packageArguments": [{ "type": "positional", "value": "mcp" }] }
   ]
 }

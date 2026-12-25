@@ -5,7 +5,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { altTexts, appPrint, borrowed, checkFile, checkGroups, countFiles, FEATURE, inOrder, jobsOf, languageOf, LANGUAGES, LAYOUTS, opens, planSet, PRESETS, readImage, readNames, setInput, SLOTS, slotsOf, STYLES, type Folders, type Job, type Judged, type Project, type Finding, type SetJob } from "../../src/index";
+import { altTexts, appPrint, borrowed, checkFile, checkGroups, countFiles, FEATURE, inOrder, jobsOf, languageOf, LANGUAGES, LAYOUTS, linkOf, opens, planSet, PRESETS, readImage, readListing, readNames, saysLink, setInput, sized, SLOTS, slotsOf, STYLES, twice, type Folders, type Job, type Judged, type Listing, type Project, type Finding, type SetJob } from "../../src/index";
 import { guideFrom, serve, type Answer, type Tool } from "./mcp";
 import { colorOf, drawJob, forget, host, sheet, shotAt, smaller, type RawFile } from "./node";
 
@@ -49,7 +49,7 @@ function load(file: string): { settings: Settings; dir: string; raws: RawFile[];
   settings.pictures = settings.pictures.map((p) => ({ ...p, caption: words(p.caption) ?? {}, sub: words(p.sub) }));
   if (settings.feature) settings.feature = { caption: words(settings.feature.caption) ?? {} };
   const raws = readScreens(resolve(dir, settings.screens ?? "screenshots")), known = new Set(raws.map((r) => r.screen)), lost = settings.pictures.filter((p) => !known.has(p.screen));
-  if (lost.length) return stop(`No screenshot is called ${lost.map((p) => `"${p.screen}"`).join(", ")}. There are: ${inOrder(raws.map((r) => r.screen)).join(", ")}.`);
+  if (lost.length) return stop(`No screenshot is called ${lost.map((p) => `"${p.screen}"`).join(", ")}. There are: ${inOrder(raws.map((r) => r.screen)).join(", ")}. Take a picture without a screenshot out of "pictures" in ${file}.`);
   const icon = settings.icon ? resolve(dir, settings.icon) : undefined;
   if (icon && !existsSync(icon)) return stop(`The icon ${settings.icon} is not there.`);
   return { settings, dir, raws, icon };
@@ -90,18 +90,36 @@ async function tight(project: Project, jobs: Job<RawFile>[]): Promise<string[]> 
   return notes;
 }
 
+/** Takes the pictures and the icon of an app's store page into the project: what a set starts from when nobody kept the raw screenshots. */
+async function fromStore(pasted: string, dir: string, force?: boolean): Promise<{ listing: Listing; icon?: string }> {
+  const link = linkOf(pasted) ?? stop(`"${pasted}" is not a link to an app in the App Store or on Google Play.`), where = link.store === "app-store" ? "App Store" : "Google Play";
+  if (!force && existsSync(dir) && walk(dir, raw).length) return stop(`There are pictures in ${dir} already. Name another folder with --screens, or leave out --from to use them.`);
+  const listing = (await readListing(link)) ?? stop(`${where} shows no such app in its ${link.country.toUpperCase()} store. Paste the whole link from a browser.`);
+  if (!listing.pictures.length) return stop(`The ${where} page of ${listing.name} has no pictures.`);
+  const get = (address: string) => twice(async () => { const res = await fetch(address, { signal: AbortSignal.timeout(60_000) }); return res.ok ? { bytes: Buffer.from(await res.arrayBuffer()), ending: /jpe?g/.test(res.headers.get("content-type") ?? "") ? "jpg" : /webp/.test(res.headers.get("content-type") ?? "") ? "webp" : "png" } : stop(`${where} answered ${res.status} for a picture.`); });
+  const count = new Map<string, number>(), places = listing.pictures.map((p) => { const n = (count.get(p.device) ?? 0) + 1; count.set(p.device, n); return join(dir, p.device, String(n).padStart(2, "0")); });
+  const files = await Promise.all(listing.pictures.map((p) => get(sized(p.base, "original"))));
+  files.forEach((f, i) => { mkdirSync(dirname(places[i]), { recursive: true }); writeFileSync(`${places[i]}.${f.ending}`, f.bytes); });
+  if (!listing.icon) return { listing };
+  const picture = await get(listing.icon), icon = `store-icon.${picture.ending}`;
+  writeFileSync(icon, picture.bytes); return { listing, icon };
+}
+
 async function init(args: string[]) {
-  const { values } = parseArgs({ args, options: { screens: { type: "string" }, app: { type: "string" }, icon: { type: "string" }, languages: { type: "string" }, source: { type: "string" }, color: { type: "string" }, style: { type: "string" }, file: { type: "string" }, force: { type: "boolean" } } });
+  const { values } = parseArgs({ args, options: { from: { type: "string" }, screens: { type: "string" }, app: { type: "string" }, icon: { type: "string" }, languages: { type: "string" }, source: { type: "string" }, color: { type: "string" }, style: { type: "string" }, file: { type: "string" }, force: { type: "boolean" } } });
   const file = values.file ?? FILE;
   if (existsSync(file) && !values.force) stop(`${file} is already here. Change it by hand, or start over with --force.`);
-  const screens = values.screens ?? ["screenshots", "screens", "raw", "raw-screens"].find((d) => existsSync(d)) ?? "screenshots", raws = readScreens(screens);
+  const screens = values.screens ?? (values.from ? "store-page" : ["screenshots", "screens", "raw", "raw-screens"].find((d) => existsSync(d)) ?? "screenshots"), store = values.from ? await fromStore(values.from, screens, values.force) : undefined, raws = readScreens(screens);
+  if (store) { values.app ??= store.listing.name; values.icon ??= store.icon; }
   if (!raws.length) stop(`No screenshots in ${screens}. Raw PNG or JPEG screenshots from a phone, simulator or emulator go there.`);
   const names = inOrder(raws.map((r) => r.screen)), color = values.color ?? (await colorOf(values.icon ? [values.icon] : raws.slice(0, 6).map((r) => r.path))) ?? "#1f2937";
   const source = languageOf(values.source ?? "en-US")?.id ?? stop(`"${values.source}" is not a language either store has.`);
   const preset = PRESETS.find((p) => p.id === values.languages), languages = [...new Set([source, ...(preset ? preset.languages : (values.languages ?? "").split(",").filter(Boolean).map((c) => languageOf(c)?.id ?? stop(`"${c}" is not a language either store has.`)))])];
-  const settings: Settings = { app: values.app ?? "", source, languages, screens, style: values.style ?? "clear", color, ...(values.icon ? { icon: values.icon } : {}), folders: "fastlane", pictures: names.slice(0, 10).map((screen) => ({ screen, caption: { [source]: "" } })) };
+  const settings: Settings = { app: values.app ?? "", ...(store ? { from: saysLink(store.listing) } : {}), source, languages, screens, style: values.style ?? "clear", color, ...(values.icon ? { icon: values.icon } : {}), folders: "fastlane", pictures: names.slice(0, 10).map((screen) => ({ screen, caption: { [source]: "" } })) };
   if (slotsOf(settings, raws).some((p) => p.slot.store === "google-play")) settings.feature = { caption: { [source]: "" } };
   writeFileSync(file, `${JSON.stringify(settings, null, 2)}\n`);
+  if (store) say(`Took ${store.listing.pictures.length} pictures${store.icon ? " and the icon" : ""} from the store page of ${store.listing.name}, by ${store.listing.maker}, into ${screens}. The page describes the app so: "${store.listing.description.replace(/\s+/g, " ").slice(0, 280)}"`,
+    `Look at each one first. Delete those that already carry a headline or a drawn device, and take their names out of "pictures" in ${file}. Give a tablet's picture of a screen the name of the phone's.`, "");
   say(`Read ${raws.length} screenshots in ${screens}:`, ...names.map((n) => `  ${n}: ${[...new Set(raws.filter((r) => r.screen === n).map((r) => `${r.device}${r.language ? ` ${r.language}` : ""} ${r.width}x${r.height}`))].slice(0, 6).join(", ")}`),
     names.length > 10 ? `The App Store takes 10 pictures and Google Play 8: the first 10 are in ${file}, choose which.` : "", `Color ${color}, ${values.color ? "as given" : values.icon ? "read from the icon" : "guessed from the screenshots: put the app's own brand color there"}. Wrote ${file}.`, "", "Next:",
     `  1. Look at the screenshots and write in ${file}: "app", and for each picture a caption in "${source}" and in every language of "languages" (2 to 6 words, the benefit, *stars* around the words to color).`,
@@ -236,9 +254,9 @@ async function mcp() {
   const folder = { folder: text(`Absolute path of the folder with ${FILE}, usually the app's project folder`) }, flag = (name: string, value: unknown) => (value === true ? [`--${name}`] : typeof value === "string" && value ? [`--${name}`, value] : []);
   const guide = guideFrom(join(HERE, "..", "skills", "app-store-screenshots", "SKILL.md")), { version } = JSON.parse(readFileSync(join(HERE, "..", "package.json"), "utf8")) as { version: string };
   const tools: Tool[] = [
-    { name: "start", title: "Start a set of store pictures", description: "Reads a folder of raw app screenshots (PNG, JPEG or WebP from a simulator, emulator or device) and writes store-pictures.json, the file that holds the look, the color and the words of an app's App Store and Google Play pictures. Answers with how to write the words. Nothing is uploaded.", required: ["folder", "screens", "app"],
-      input: { ...folder, screens: text("Folder with the raw screenshots, absolute or inside the project folder"), app: text("The app's name"), icon: text("Path of the app's icon"), languages: text("Store languages, for example \"de,ja,ar\", or one of: ten, europe, asia, app-store, all"), color: text("The app's brand color as #RRGGBB"), start_over: yes("Replace a store-pictures.json that is already there") },
-      run: async (a) => { const r = await inFolder(a.folder, init, [...flag("screens", a.screens), ...flag("app", a.app), ...flag("icon", a.icon), ...flag("languages", a.languages), ...flag("color", a.color), ...flag("force", a.start_over)]); return r.failed ? r : { text: `${r.text}\n\n${guide}` }; } },
+    { name: "start", title: "Start a set of store pictures", description: "Reads a folder of raw app screenshots (PNG, JPEG or WebP from a simulator, emulator or device) and writes store-pictures.json, the file that holds the look, the color and the words of an app's App Store and Google Play pictures. Answers with how to write the words. Nothing is uploaded. For an app that is already in a store and whose raw screenshots are not at hand, give its link as from_store instead of screens and app.", required: ["folder"],
+      input: { ...folder, screens: text("Folder with the raw screenshots, absolute or inside the project folder"), app: text("The app's name"), from_store: text("The app's App Store or Google Play link: takes the pictures, the name and the icon from that page"), icon: text("Path of the app's icon"), languages: text("Store languages, for example \"de,ja,ar\", or one of: ten, europe, asia, app-store, all"), color: text("The app's brand color as #RRGGBB"), start_over: yes("Replace a store-pictures.json that is already there") },
+      run: async (a) => { const r = await inFolder(a.folder, init, [...flag("from", a.from_store), ...flag("screens", a.screens), ...flag("app", a.app), ...flag("icon", a.icon), ...flag("languages", a.languages), ...flag("color", a.color), ...flag("force", a.start_over)]); return r.failed ? r : { text: `${r.text}\n\n${guide}` }; } },
     { name: "look", title: "Look at the pictures", description: "Draws the set of store-pictures.json and answers with the pictures themselves, so you can judge them: whether the headline can be read at thumbnail size, whether it fits the screen under it, line breaks, anything private on a screen. Names headlines that are too long. Call it after every change of the words or the look.", readOnly: true, required: ["folder"],
       input: { ...folder, styles: yes("Show the first pictures in all six looks, to choose \"style\""), all_languages: yes("Every language of the set, not only the first"), languages: text("Only these languages, for example \"de,ar\""), size: text("Only this size, for example iphone-69, ipad-13, mac, phone") },
       run: async (a) => { const r = await inFolder(a.folder, preview, [...flag("styles", a.styles), ...flag("all", a.all_languages), ...flag("languages", a.languages), ...flag("size", a.size)]), dir = resolve(String(a.folder ?? "."), "store-pictures-preview"); if (r.failed) return r;
@@ -257,7 +275,7 @@ const help = () => say(
   "App Store and Google Play pictures from raw screenshots, in every size and language, checked against both stores' rules.",
   "The screenshots never leave this computer.", "",
   "  init      --screens <folder> --app <name> [--icon <file>] [--languages de,ja,ar | ten | europe | asia | app-store | all]",
-  `            reads the raw screenshots and writes ${FILE}`,
+  `            reads the raw screenshots and writes ${FILE}`, "            --from <App Store or Google Play link>   takes the screenshots, name and icon from the app's own store page",
   "  preview   [--styles] [--style <id>] [--size <id>] [--languages de,ar | --all]   sheets to look at",
   "  make      [--jpeg] [--folders plain]   every file, in fastlane's folders, checked", "  check     [folder]   judges any store pictures by both stores' rules, free",
   "  buy       [--plan all]   takes the preview mark off: $19 once per app", "  key       <key>      uses the key from the email",
