@@ -33,7 +33,7 @@ export interface Project {
   extra?: string[];
 }
 
-export interface Raw { screen: string; language?: string; device: Device; width: number; height: number }
+export interface Raw { screen: string; language?: string; device: Device; /** Of a tablet, when its name says it. */ inches?: 7 | 10; width: number; height: number }
 
 const base = (id: string) => id.split("-")[0];
 /** The words for a language: its own, else those of the same language elsewhere (French for Canada from French). Chinese scripts are never swapped. */
@@ -57,15 +57,15 @@ export function slotsOf(project: Project, raws: Raw[]): SlotPlan[] {
     let device: Device | undefined, most = 0;
     for (const d of slot.from) { const count = screens.filter((s) => raws.some((r) => r.device === d && r.screen === s)).length; if (count > most) { most = count; device = d; } }
     if (!device) continue;
-    const mine = raws.filter((r) => r.device === device && screens.includes(r.screen)), lying = mine.filter((r) => r.width > r.height).length > mine.length / 2;
+    const all = raws.filter((r) => r.device === device && screens.includes(r.screen)), own = all.filter((r) => r.inches === slot.inches), mine = slot.inches && own.length ? own : all, lying = mine.filter((r) => r.width > r.height).length > mine.length / 2;
     plans.push({ slot, device, w: lying ? slot.h : slot.w, h: lying ? slot.w : slot.h });
   }
   return plans;
 }
 
 /** The raw screenshot for a screen in a language: that language's own, else the source language's, else the one that says none. */
-export function rawFor<R extends Raw>(raws: R[], screen: string, device: Device, language: string, source: string): R | undefined {
-  const mine = raws.filter((r) => r.screen === screen && r.device === device), near = (id: string) => mine.find((r) => r.language === id) ?? mine.find((r) => r.language && base(r.language) === base(id) && base(id) !== "zh");
+export function rawFor<R extends Raw>(raws: R[], screen: string, device: Device, language: string, source: string, inches?: 7 | 10): R | undefined {
+  const all = raws.filter((r) => r.screen === screen && r.device === device), mine = inches ? [...all].sort((a, b) => Number(b.inches === inches) - Number(a.inches === inches)) : all, near = (id: string) => mine.find((r) => r.language === id) ?? mine.find((r) => r.language && base(r.language) === base(id) && base(id) !== "zh");
   return near(language) ?? mine.find((r) => !r.language) ?? near(source) ?? mine[0];
 }
 
@@ -95,7 +95,7 @@ export function jobsOf<R extends Raw>(project: Project, raws: R[], folders: Fold
       const files: SetFile<R>[] = [];
       for (const picture of project.pictures) {
         if (files.length >= plan.slot.most) break;
-        const raw = rawFor(raws, picture.screen, plan.device, language.id, project.source);
+        const raw = rawFor(raws, picture.screen, plan.device, language.id, project.source, plan.slot.inches);
         if (!raw) continue;
         const caption = wordsFor(picture.caption, language.id);
         if (caption === undefined && Object.values(picture.caption).some((c) => c.trim())) missing.push({ language: language.id, what: picture.screen });

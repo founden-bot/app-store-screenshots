@@ -33,6 +33,8 @@ npx app-store-screenshots preview --styles
 npx app-store-screenshots make
 ```
 
+Screenshots from fastlane's `snapshot` and `screengrab` are read as they are: `--screens fastlane`.
+
 Prefer a page to a terminal? The same maker runs in your browser at [snapapp.im/app-store-screenshots](https://snapapp.im/app-store-screenshots), and there it can translate the words for you.
 
 The same set in Arabic, turned around by the tool:

@@ -29,7 +29,7 @@ adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 094
 adb exec-out screencap -p > screenshots/en-US/android/1-home.png
 ```
 
-Folders and names say what a file is: `screenshots/<language>/<device>/<screen>.png`. The language and device folders may be left out: the device is then read from the size, and one set of screenshots serves every language. The same screen has the same name everywhere. Screenshots of an app that is translated look far better in their own language than English ones under a translated headline.
+Folders and names say what a file is: `screenshots/<language>/<device>/<screen>.png`. The language and device folders may be left out: the device is then read from the size, and one set of screenshots serves every language. The same screen has the same name everywhere. fastlane's own names (`iPhone 17 Pro Max-01Home.png`) are read too, and `tablet-7/` and `tablet-10/` keep the two tablet sizes apart. Screenshots of an app that is translated look far better in their own language than English ones under a translated headline.
 
 ## 2. The set
 

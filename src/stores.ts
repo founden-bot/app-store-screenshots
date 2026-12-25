@@ -19,6 +19,8 @@ export interface Slot {
   h: number;
   /** The raw screenshots it can be made from, best first. */
   from: Device[];
+  /** The tablet it is for, where screenshots of both kinds were given. */
+  inches?: 7 | 10;
   /** The store asks for it whenever the app runs on that device; the others are made only when asked for. */
   required: boolean;
   /** The most pictures the store takes in it. */
@@ -42,8 +44,8 @@ export const SLOTS: Slot[] = [
   { id: "iphone-55", store: "app-store", name: "iPhone 5.5\"", w: 1242, h: 2208, from: ["iphone"], required: false, most: 10, folder: "iphone-5.5" },
   { id: "ipad-11", store: "app-store", name: "iPad 11\"", w: 1668, h: 2420, from: ["ipad"], required: false, most: 10, folder: "ipad-11" },
   { id: "phone", store: "google-play", name: "Phone", w: 1080, h: 1920, from: ["android", "iphone"], required: true, most: 8, folder: "phone", supply: "phoneScreenshots", note: "9:16 at 1080 pixels or more is what Google asks of an app it may recommend." },
-  { id: "tablet-7", store: "google-play", name: "7-inch tablet", w: 1080, h: 1920, from: ["tablet", "ipad"], required: true, most: 8, folder: "tablet-7", supply: "sevenInchScreenshots" },
-  { id: "tablet-10", store: "google-play", name: "10-inch tablet", w: 1440, h: 2560, from: ["tablet", "ipad"], required: true, most: 8, folder: "tablet-10", supply: "tenInchScreenshots" },
+  { id: "tablet-7", store: "google-play", name: "7-inch tablet", w: 1080, h: 1920, from: ["tablet", "ipad"], inches: 7, required: true, most: 8, folder: "tablet-7", supply: "sevenInchScreenshots" },
+  { id: "tablet-10", store: "google-play", name: "10-inch tablet", w: 1440, h: 2560, from: ["tablet", "ipad"], inches: 10, required: true, most: 8, folder: "tablet-10", supply: "tenInchScreenshots" },
 ];
 /** Google Play's wide picture at the top of a listing. */
 export const FEATURE = { id: "feature", store: "google-play" as Store, name: "Feature graphic", w: 1024, h: 500, folder: "feature-graphic" };
