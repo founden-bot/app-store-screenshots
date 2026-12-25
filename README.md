@@ -82,6 +82,8 @@ Generate and validate all App Store and Google Play screenshots in CI before `fa
     key: ${{ secrets.STORE_PICTURES_KEY }}
 ```
 
+Full CI setup and `fastlane` / `deliver` / `supply` pipeline walkthrough: [Automate App Store & Google Play Screenshots in GitHub Actions](https://snapapp.im/blog/app-store-screenshots-github-actions).
+
 Or validate any existing screenshot folder against both stores' size, transparency, file-type and weight rules for free on every pull request:
 
 ```yaml
