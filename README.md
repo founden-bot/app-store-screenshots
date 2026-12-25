@@ -1,0 +1,65 @@
+# app-store-screenshots
+
+Raw screenshots in, the whole set of App Store and Google Play pictures out: every size both stores ask for, in every language they have, each file checked against their rules.
+
+![Five finished Google Play pictures of our own Android app, SnapApp Long Screenshot](https://raw.githubusercontent.com/founden-bot/app-store-screenshots/main/images/long-screenshot-en.webp)
+
+## For your AI coder
+
+```sh
+npx skills add founden-bot/app-store-screenshots
+```
+
+Then ask Claude Code, Codex, Cursor or another agent: "Make the store screenshots for this app." It takes the screenshots, writes the words in each language, looks at the result and hands you the files.
+
+## Yourself
+
+```sh
+npx app-store-screenshots init --screens screenshots --app "Your App" --icon icon.png --languages de,ja,ar
+# write the headlines in store-pictures.json
+npx app-store-screenshots preview --styles
+npx app-store-screenshots make
+```
+
+Prefer a page to a terminal? The same maker runs in your browser at [snapapp.im/app-store-screenshots](https://snapapp.im/app-store-screenshots), and there it can translate the words for you.
+
+The same set in Arabic, turned around by the tool:
+
+![The same five pictures in Arabic, from right to left](https://raw.githubusercontent.com/founden-bot/app-store-screenshots/main/images/long-screenshot-ar.webp)
+
+## What it makes
+
+| Store | Picture | Pixels |
+| --- | --- | --- |
+| App Store | iPhone 6.9" | 1320 x 2868 |
+| App Store | iPhone Duo, inner and outer display | 2007 x 2853, 1398 x 2034 |
+| App Store | iPad 13" | 2064 x 2752 |
+| App Store | Mac | 2880 x 1800 |
+| Google Play | Phone | 1080 x 1920 |
+| Google Play | 7-inch and 10-inch tablet | 1080 x 1920, 1440 x 2560 |
+| Google Play | Feature graphic | 1024 x 500 |
+
+- Every language of both stores, with a typeface that has all its letters. Arabic, Hebrew, Persian and Urdu run from right to left, and the whole picture turns with them.
+- Lines break where a reader would break them, also in Japanese, Chinese and Thai.
+- Six looks, in your color, on their own backgrounds or on yours.
+- Files go into fastlane's folders, or plain ones. Google Play's alt texts come along.
+- `check` judges any store pictures by both stores' rules, for free: size, transparency, file type, weight and how many.
+
+## Your screenshots stay with you
+
+The pictures are drawn on your computer. The tool gets its fonts from jsDelivr, and `buy` opens a checkout at snapapp.im with a fingerprint of your app's name (a short code that tells whether a key fits, not the name itself). Nothing else is sent. There are no analytics.
+
+## Price
+
+Free with a preview mark on the pictures. Without it: $19 once for one app, with every size, language and later version, or $49 once for all your apps. `npx app-store-screenshots buy` opens the payment page. You have 30 days to ask for your money back.
+
+Made by [SnapApp](https://snapapp.im). Questions: hello@snapapp.im
+
+## Build
+
+The pictures are drawn by `src` (TypeScript on a canvas, the same code in the browser and in Node), the commands are in `cli`.
+
+```sh
+npm install esbuild
+node cli/build.mjs package   # the npm package, in the folder "package"
+```
