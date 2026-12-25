@@ -1,4 +1,6 @@
 # app-store-screenshots
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-founden-bot-app-store-screenshots-1acc6d92/badge.svg)](https://www.tensorblock.co/mcp/servers/github-founden-bot-app-store-screenshots-1acc6d92)
+
 
 Raw screenshots in, the whole set of App Store and Google Play pictures out: every size both stores ask for, in every language they have, each file checked against their rules.
 
