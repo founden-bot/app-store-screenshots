@@ -1,8 +1,9 @@
 {
   "name": "app-store-screenshots",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turns raw app screenshots into the whole set of App Store and Google Play pictures: every size, every language, right-to-left included, checked against both stores' rules. A command line tool and an agent skill.",
-  "keywords": ["app-store-screenshots", "app store screenshots", "google play screenshots", "play store screenshots", "screenshot generator", "store listing", "fastlane", "feature graphic", "app store connect", "localization", "aso", "claude", "claude-code", "agent-skill", "skill", "ios", "android", "expo", "react-native", "flutter"],
+  "keywords": ["app-store-screenshots", "app store screenshots", "google play screenshots", "play store screenshots", "screenshot generator", "store listing", "fastlane", "feature graphic", "app store connect", "localization", "aso", "claude", "claude-code", "agent-skill", "skill", "mcp", "mcp-server", "ios", "android", "expo", "react-native", "flutter"],
+  "mcpName": "im.snapapp/app-store-screenshots",
   "homepage": "https://snapapp.im/app-store-screenshots",
   "bugs": "https://github.com/founden-bot/app-store-screenshots/issues",
   "repository": { "type": "git", "url": "git+https://github.com/founden-bot/app-store-screenshots.git" },

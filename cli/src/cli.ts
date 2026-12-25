@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { altTexts, appPrint, borrowed, checkFile, checkGroups, countFiles, FEATURE, inOrder, jobsOf, languageOf, LANGUAGES, LAYOUTS, opens, planSet, PRESETS, readImage, readNames, setInput, SLOTS, slotsOf, STYLES, type Folders, type Job, type Judged, type Project, type Finding, type SetJob } from "../../src/index";
-import { colorOf, drawJob, host, sheet, shotAt, type RawFile } from "./node";
+import { guideFrom, serve, type Answer, type Tool } from "./mcp";
+import { colorOf, drawJob, forget, host, sheet, shotAt, smaller, type RawFile } from "./node";
 
 const SITE = (process.env.STORE_PICTURES_SITE ?? "https://snapapp.im").replace(/\/$/, ""), PAGE = `${SITE}/app-store-screenshots`, MARK = "snapapp.im preview";
-const say = (...lines: string[]) => console.log(lines.join("\n"));
+let out: (text: string) => void = (text) => console.log(text);
+const say = (...lines: string[]) => out(lines.join("\n"));
 class Stop extends Error {}
 const stop = (text: string): never => { throw new Stop(text); };
 const images = /\.(png|jpe?g)$/i, raw = /\.(png|jpe?g|webp)$/i;
@@ -63,6 +65,9 @@ async function mark(dir: string, app: string, given?: string): Promise<{ mark?: 
   return { note: `Paid (order ${found.key.id}): no mark.` };
 }
 
+/** Pictures nobody has written a headline for in any language. */
+const bare = (settings: Settings) => { const none = settings.pictures.filter((p) => !Object.values(p.caption).some((c) => c.trim())).map((p) => p.screen); return none.length ? ["", `No words are written yet for ${none.length === settings.pictures.length ? "any picture" : none.join(", ")}: these stand without a headline.`] : []; };
+
 /** Where the words are in one language and the app under them in another, because there are no screenshots in that language. */
 function foreign(project: Project, jobs: Job<RawFile>[]): string[] {
   const by = new Map<string, string[]>();
@@ -100,7 +105,7 @@ async function init(args: string[]) {
   say(`Read ${raws.length} screenshots in ${screens}:`, ...names.map((n) => `  ${n}: ${[...new Set(raws.filter((r) => r.screen === n).map((r) => `${r.device}${r.language ? ` ${r.language}` : ""} ${r.width}x${r.height}`))].slice(0, 6).join(", ")}`),
     names.length > 10 ? `The App Store takes 10 pictures and Google Play 8: the first 10 are in ${file}, choose which.` : "", `Color ${color}, ${values.color ? "as given" : values.icon ? "read from the icon" : "guessed from the screenshots: put the app's own brand color there"}. Wrote ${file}.`, "", "Next:",
     `  1. Look at the screenshots and write in ${file}: "app", and for each picture a caption in "${source}" and in every language of "languages" (2 to 6 words, the benefit, *stars* around the words to color).`,
-    `  2. app-store-screenshots preview --styles   (one sheet with all six looks; choose "style")`, `  3. app-store-screenshots preview            (the set in every size; --all shows every language)`, `  4. app-store-screenshots make               (all files, checked against both stores)`);
+    `  2. app-store-screenshots preview --styles   (one sheet with all six looks; choose "style")`, `  3. app-store-screenshots preview            (the set in every size; with --all in every language)`, `  4. app-store-screenshots make               (all files, checked against both stores)`);
 }
 
 const LIMIT = { styles: 5 };
@@ -124,7 +129,7 @@ async function preview(args: string[]) {
     for (let i = 0; i < mine.length; i += plan ? 3 : 6) { const some = mine.slice(i, i + (plan ? 3 : 6)); save(`${plan ? plan.slot.id : FEATURE.folder}${mine.length > (plan ? 3 : 6) ? `-${i / (plan ? 3 : 6) + 1}` : ""}.png`, await sheet(some.map((job) => ({ label: `${plan ? plan.slot.name : FEATURE.name}, ${job.language.name}`, project: settings, job })), { mark: MARK, icon, height })); }
   }
   const notes = await tight(settings, jobs), unseen = settings.languages.length - wanted.length;
-  say("Look at these:", ...written.map((p) => `  ${relative(process.cwd(), p)}`), ...(unseen > 0 && !values.languages && !values.styles ? [`They are in ${languageOf(settings.source)!.name}. The other ${unseen === 1 ? "language" : `${unseen} languages`}: app-store-screenshots preview --all`] : []), ...(missing.length ? ["", "No words yet:", ...words(missing)] : []), ...(notes.length ? ["", "Long words:", ...notes] : []));
+  say("Look at these:", ...written.map((p) => `  ${relative(process.cwd(), p)}`), ...(unseen > 0 && !values.languages && !values.styles ? [`They are in ${languageOf(settings.source)!.name}. The other ${unseen === 1 ? "language" : `${unseen} languages`}: app-store-screenshots preview --all`] : []), ...bare(settings), ...(missing.length ? ["", "No words yet:", ...words(missing)] : []), ...(notes.length ? ["", "Long words:", ...notes] : []));
 }
 const words = (missing: { language: string; what: string }[]) => { const by = new Map<string, string[]>(); for (const m of missing) by.set(m.language, [...(by.get(m.language) ?? []), m.what]); return [...by].map(([l, s]) => `  ${l}: ${s.join(", ")}`); };
 
@@ -149,7 +154,7 @@ async function make(args: string[]) {
   if (jobs.some((j) => j.kind === "pictures" && j.plan.slot.store === "google-play")) { const path = join(out, folders === "fastlane" ? "fastlane/metadata/android/alt-texts.csv" : "Google Play/alt texts.csv"); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, altTexts(jobs)); }
   findings.push(...checkGroups(judged));
   const notes = await tight(settings, jobs);
-  say(`Wrote ${judged.length} files to ${relative(process.cwd(), out) || "."} in ${Math.round((Date.now() - started) / 1000)} s.`, ...report(judged, findings), ...foreign(settings, jobs), ...(notes.length ? ["", "Long words:", ...notes] : []), "", paid.note);
+  say(`Wrote ${judged.length} files to ${relative(process.cwd(), out) || "."} in ${Math.round((Date.now() - started) / 1000)} s.`, ...report(judged, findings), ...bare(settings), ...foreign(settings, jobs), ...(notes.length ? ["", "Long words:", ...notes] : []), "", paid.note);
   if (findings.some((f) => f.level === "refused")) process.exitCode = 1;
 }
 function report(judged: Judged[], findings: Finding[]): string[] {
@@ -183,7 +188,7 @@ function check(args: string[]) {
 
 const show = (url: string) => { try { const [cmd, ...rest] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url.replace(/&/g, "^&")] : ["xdg-open", url]; spawn(cmd, rest, { stdio: "ignore", detached: true }).on("error", () => undefined).unref(); } catch { /* the address is printed */ } };
 async function buy(args: string[]) {
-  const { values } = parseArgs({ args, options: { file: { type: "string" }, plan: { type: "string" }, order: { type: "string" }, "no-wait": { type: "boolean" }, "no-open": { type: "boolean" } } });
+  const { values } = parseArgs({ args, options: { file: { type: "string" }, plan: { type: "string" }, order: { type: "string" }, wait: { type: "string" }, "no-wait": { type: "boolean" }, "no-open": { type: "boolean" } } });
   const { settings, dir } = load(values.file ?? FILE), plan = values.plan ?? "app";
   if (plan !== "app" && plan !== "all") stop(`--plan is "app" ($19 once, this app) or "all" ($49 once, every app of yours).`);
   let order = values.order;
@@ -195,7 +200,7 @@ async function buy(args: string[]) {
     if (!values["no-open"]) show(body.url);
     if (values["no-wait"]) return say(`After paying: app-store-screenshots buy --order ${order}`);
   }
-  for (const until = Date.now() + 30 * 60_000; Date.now() < until; await new Promise((r) => setTimeout(r, 4000))) {
+  for (const until = Date.now() + (Number(values.wait) || 1800) * 1000; Date.now() < until; await new Promise((r) => setTimeout(r, 4000))) {
     const body = (await fetch(`${SITE}/api/store-pictures/order?session_id=${encodeURIComponent(order!)}`, { headers: { "User-Agent": "app-store-screenshots" } }).then((r) => r.json()).catch(() => null)) as { state?: string; key?: string } | null;
     if (body?.state === "paid" && body.key) { writeFileSync(keyFile(dir), `${body.key}\n`); return say(`Paid, thank you. The key is in ${relative(process.cwd(), keyFile(dir))}: run "app-store-screenshots make" for the set without the mark.`); }
     if (body?.state === "unknown") stop("There is no such order.");
@@ -210,8 +215,42 @@ async function key(args: string[]) {
 }
 
 function skill(args: string[]) {
-  const { values } = parseArgs({ args, options: { to: { type: "string" } } }), from = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "app-store-screenshots"), to = resolve(values.to ?? ".claude/skills", "app-store-screenshots");
+  const { values } = parseArgs({ args, options: { to: { type: "string" } } }), from = join(HERE, "..", "skills", "app-store-screenshots"), to = resolve(values.to ?? ".claude/skills", "app-store-screenshots");
   cpSync(from, to, { recursive: true }); say(`Your AI coder now knows how to make store pictures here: ${relative(process.cwd(), to)}`);
+}
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+/** What a command says of the others, in the words of whoever has tools and no shell. */
+const TOOL: Record<string, string> = { init: "start", preview: "look", make: "make", check: "check", buy: "buy", key: "unlock" };
+const asTools = (text: string) => text.replace(/app-store-screenshots buy --order (\S+)/g, 'the tool "unlock" with order $1').replace(/"?app-store-screenshots (init|preview|make|check|buy|key)\b( --all| --styles)?"?/g, (_, c: string, more?: string) => `the tool "${TOOL[c]}"${more === " --all" ? " with all_languages" : more ? " with styles" : ""}`).replace(/\. the tool/g, ". The tool");
+/** Runs one command in its project's folder and answers with what it would have printed. */
+async function inFolder(folder: unknown, command: (args: string[]) => unknown, args: string[]): Promise<Answer> {
+  const said: string[] = [], before = process.cwd(), print = out;
+  out = (text) => said.push(text); process.exitCode = 0; forget();
+  try { process.chdir(resolve(String(folder ?? "."))); await command(args); return { text: asTools(said.join("\n")), failed: process.exitCode === 1 }; }
+  catch (error) { return { text: asTools([...said, error instanceof Error ? error.message : String(error)].join("\n")), failed: true }; }
+  finally { process.chdir(before); out = print; process.exitCode = 0; }
+}
+async function mcp() {
+  const text = (description: string) => ({ type: "string", description }), yes = (description: string) => ({ type: "boolean", description });
+  const folder = { folder: text(`Absolute path of the folder with ${FILE}, usually the app's project folder`) }, flag = (name: string, value: unknown) => (value === true ? [`--${name}`] : typeof value === "string" && value ? [`--${name}`, value] : []);
+  const guide = guideFrom(join(HERE, "..", "skills", "app-store-screenshots", "SKILL.md")), { version } = JSON.parse(readFileSync(join(HERE, "..", "package.json"), "utf8")) as { version: string };
+  const tools: Tool[] = [
+    { name: "start", title: "Start a set of store pictures", description: "Reads a folder of raw app screenshots (PNG, JPEG or WebP from a simulator, emulator or device) and writes store-pictures.json, the file that holds the look, the color and the words of an app's App Store and Google Play pictures. Answers with how to write the words. Nothing is uploaded.", required: ["folder", "screens", "app"],
+      input: { ...folder, screens: text("Folder with the raw screenshots, absolute or inside the project folder"), app: text("The app's name"), icon: text("Path of the app's icon"), languages: text("Store languages, for example \"de,ja,ar\", or one of: ten, europe, asia, app-store, all"), color: text("The app's brand color as #RRGGBB"), start_over: yes("Replace a store-pictures.json that is already there") },
+      run: async (a) => { const r = await inFolder(a.folder, init, [...flag("screens", a.screens), ...flag("app", a.app), ...flag("icon", a.icon), ...flag("languages", a.languages), ...flag("color", a.color), ...flag("force", a.start_over)]); return r.failed ? r : { text: `${r.text}\n\n${guide}` }; } },
+    { name: "look", title: "Look at the pictures", description: "Draws the set of store-pictures.json and answers with the pictures themselves, so you can judge them: whether the headline can be read at thumbnail size, whether it fits the screen under it, line breaks, anything private on a screen. Names headlines that are too long. Call it after every change of the words or the look.", readOnly: true, required: ["folder"],
+      input: { ...folder, styles: yes("Show the first pictures in all six looks, to choose \"style\""), all_languages: yes("Every language of the set, not only the first"), languages: text("Only these languages, for example \"de,ar\""), size: text("Only this size, for example iphone-69, ipad-13, mac, phone") },
+      run: async (a) => { const r = await inFolder(a.folder, preview, [...flag("styles", a.styles), ...flag("all", a.all_languages), ...flag("languages", a.languages), ...flag("size", a.size)]), dir = resolve(String(a.folder ?? "."), "store-pictures-preview"); if (r.failed) return r;
+        const files = r.text.split("\n").map((l) => l.trim()).filter((l) => l.endsWith(".png")).map((l) => join(dir, basename(l))); return { text: files.length > 6 ? `${r.text}\n\nThe first 6 sheets are here. The others are in ${dir}, or name languages or a size.` : r.text, pictures: await Promise.all(files.slice(0, 6).map(smaller)) }; } },
+    { name: "make", title: "Make every file", description: "Draws every picture of the set in every size and language, checks each file against both stores' rules and writes them into fastlane's folders (or plain ones). Without a key the pictures carry a preview mark.", required: ["folder"],
+      input: { ...folder, plain_folders: yes("Folders for uploading by hand instead of fastlane's"), jpeg: yes("JPEG instead of PNG"), allow_missing_words: yes("Use the first language's words where a translation is missing") },
+      run: (a) => inFolder(a.folder, make, [...(a.plain_folders === true ? ["--folders", "plain"] : []), ...flag("jpeg", a.jpeg), ...flag("allow-missing", a.allow_missing_words)]) },
+    { name: "check", title: "Check store pictures", description: "Judges any App Store and Google Play pictures, made with whatever tool, by both stores' rules: size, transparency, file type, weight, how many. Free. Use it when a store refused somebody's screenshots.", readOnly: true, required: ["folder"], input: { folder: text("Absolute path of the folder with the pictures") }, run: (a) => inFolder(a.folder, check, ["."]) },
+    { name: "buy", title: "Take the preview mark off", description: "Answers with a Stripe page where a person pays once: $19 for one app, or $49 for all their apps, with every size, language and later version. Only when they have seen the set and want it. Give them the address; never pay for them.", required: ["folder"], input: { ...folder, all_apps: yes("The $49 plan for every app of theirs") }, run: (a) => inFolder(a.folder, buy, ["--no-wait", "--no-open", ...(a.all_apps === true ? ["--plan", "all"] : [])]) },
+    { name: "unlock", title: "Use a key", description: "After the payment: fetches the key of the order that `buy` named, or takes the key from the buyer's email. Then call make again.", required: ["folder"], input: { ...folder, order: text("The order that buy named"), key: text("The key from the email, starting with SP1") }, run: async (a) => a.key || a.order ? inFolder(a.folder, a.key ? key : buy, a.key ? [String(a.key)] : ["--order", String(a.order), "--wait", "40"]) : { text: "Give the order that buy named, or the key from the email.", failed: true } },
+  ];
+  await serve(tools, { version, instructions: "Turns raw app screenshots into the finished App Store and Google Play pictures, in every size and language. Go: start, write the words into store-pictures.json, look (styles first, then the set), improve, make. You write the headlines and judge the pictures; show the person the result. Everything is free with a preview mark; taking it off costs $19 once per app, which the person decides after seeing the set. The screenshots stay on this computer." });
 }
 
 const help = () => say(
@@ -222,10 +261,10 @@ const help = () => say(
   "  preview   [--styles] [--style <id>] [--size <id>] [--languages de,ar | --all]   sheets to look at",
   "  make      [--jpeg] [--folders plain]   every file, in fastlane's folders, checked", "  check     [folder]   judges any store pictures by both stores' rules, free",
   "  buy       [--plan all]   takes the preview mark off: $19 once per app", "  key       <key>      uses the key from the email",
-  "  styles, languages, sizes   what there is", "  skill     teaches the AI coder in this folder to do all of this", "", PAGE);
+  "  styles, languages, sizes   what there is", "  skill     teaches the AI coder in this folder to do all of this", "  mcp       the same for an AI that uses MCP servers", "", PAGE);
 
 const COMMANDS: Record<string, (args: string[]) => unknown> = {
-  init, preview, make, check, buy, key, skill, help,
+  init, preview, make, check, buy, key, skill, help, mcp,
   styles: () => say(...STYLES.map((s) => `${s.id.padEnd(7)} ${s.about}`)),
   languages: () => say(...LANGUAGES.map((l) => `${l.id.padEnd(8)} ${l.name.padEnd(26)} App Store ${(l.appStore ?? "no").padEnd(8)} Google Play ${l.play ?? "no"}`)),
   sizes: () => say(...SLOTS.map((s) => `${s.id.padEnd(10)} ${(s.store === "app-store" ? "App Store" : "Google Play").padEnd(12)} ${s.name.padEnd(26)} ${s.id === "mac" ? `${s.h} x ${s.w}` : `${s.w} x ${s.h}`}${s.required ? "" : "   only when named in \"extra\""}`), `${FEATURE.id.padEnd(10)} Google Play  ${FEATURE.name.padEnd(26)} ${FEATURE.w} x ${FEATURE.h}`),

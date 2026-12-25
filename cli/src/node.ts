@@ -45,6 +45,8 @@ export const host: Host = {
 
 const images = new Map<string, Promise<Image>>();
 export const imageAt = (path: string): Promise<Image> => { let p = images.get(path); if (!p) images.set(path, (p = loadImage(path))); return p; };
+/** A process that stays open reads the files again each time: somebody may have taken a screenshot anew. */
+export const forget = () => images.clear();
 export async function shotAt(path: string): Promise<Shot> { const image = await imageAt(path); return { image: image as unknown as CanvasImageSource, width: image.width, height: image.height, device: deviceOf(image.width, image.height, path) }; }
 
 /** The colour an app shows most, from its icon or its screens. */
@@ -106,3 +108,10 @@ export async function sheet(rows: { label: string; project: Project; job: Job<Ra
 }
 
 export const fingerprint = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
+
+/** A sheet as an AI's eyes take it: at most 1600 pixels a side, as a JPEG. */
+export async function smaller(path: string): Promise<Buffer> {
+  const image = await loadImage(path), k = Math.min(1, 1600 / Math.max(image.width, image.height)), canvas = createCanvas(Math.round(image.width * k), Math.round(image.height * k)), ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.encode("jpeg", 84);
+}

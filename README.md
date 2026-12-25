@@ -18,6 +18,12 @@ In Claude Code it is also a plugin:
 
 Then ask Claude Code, Codex, Cursor or another agent: "Make the store screenshots for this app." It takes the screenshots, writes the words in each language, looks at the result and hands you the files.
 
+As an MCP server, for Claude Desktop, Cursor, VS Code, Windsurf and others, it shows the agent the finished pictures in the chat:
+
+```json
+{ "mcpServers": { "app-store-screenshots": { "command": "npx", "args": ["-y", "app-store-screenshots", "mcp"] } } }
+```
+
 ## Yourself
 
 ```sh
