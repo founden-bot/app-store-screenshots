@@ -10,6 +10,12 @@ Raw screenshots in, the whole set of App Store and Google Play pictures out: eve
 npx skills add founden-bot/app-store-screenshots
 ```
 
+In Claude Code it is also a plugin:
+
+```
+/plugin install app-store-screenshots --marketplace founden-bot/app-store-screenshots
+```
+
 Then ask Claude Code, Codex, Cursor or another agent: "Make the store screenshots for this app." It takes the screenshots, writes the words in each language, looks at the result and hands you the files.
 
 ## Yourself
@@ -42,7 +48,7 @@ The same set in Arabic, turned around by the tool:
 - Every language of both stores, with a typeface that has all its letters. Arabic, Hebrew, Persian and Urdu run from right to left, and the whole picture turns with them.
 - Lines break where a reader would break them, also in Japanese, Chinese and Thai.
 - Six looks, in your color, on their own backgrounds or on yours.
-- Files go into fastlane's folders, or plain ones. Google Play's alt texts come along.
+- Files go into fastlane's folders, or plain ones. Google Play's alt texts come along. In a Fastfile, `fastlane add_plugin app_store_screenshots` adds the actions ([its README](https://github.com/founden-bot/app-store-screenshots/tree/main/fastlane-plugin)).
 - `check` judges any store pictures by both stores' rules, for free: size, transparency, file type, weight and how many.
 
 ## Your screenshots stay with you

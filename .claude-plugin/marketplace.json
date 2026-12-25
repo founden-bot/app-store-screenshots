@@ -1,0 +1,7 @@
+{
+  "name": "snapapp",
+  "owner": { "name": "SnapApp", "email": "hello@snapapp.im" },
+  "plugins": [
+    { "name": "app-store-screenshots", "source": "./", "description": "Raw app screenshots in, the whole set of App Store and Google Play pictures out: every size, every language, checked against both stores." }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "app-store-screenshots",
+  "version": "1.0.0",
+  "description": "Turns raw app screenshots into the whole set of App Store and Google Play pictures: every size, every language, right-to-left included, checked against both stores' rules. Drawn on your computer.",
+  "author": { "name": "SnapApp", "url": "https://snapapp.im" },
+  "homepage": "https://snapapp.im/app-store-screenshots",
+  "repository": "https://github.com/founden-bot/app-store-screenshots",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "keywords": ["app store screenshots", "google play screenshots", "fastlane", "localization", "aso", "ios", "android"]
+}
