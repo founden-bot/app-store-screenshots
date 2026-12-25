@@ -109,3 +109,9 @@ The pictures are drawn by `src` (TypeScript on a canvas, the same code in the br
 npm install esbuild
 node cli/build.mjs package   # the npm package, in the folder "package"
 ```
+
+## Homebrew (macOS)
+
+```sh
+brew install founden-bot/tap/app-store-screenshots
+```
