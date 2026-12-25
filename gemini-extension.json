@@ -1,0 +1,6 @@
+{
+  "name": "app-store-screenshots",
+  "version": "1.1.0",
+  "description": "Raw app screenshots in, the whole set of App Store and Google Play pictures out: every size, every language, checked against both stores.",
+  "mcpServers": { "app-store-screenshots": { "command": "npx", "args": ["-y", "app-store-screenshots", "mcp"] } }
+}
