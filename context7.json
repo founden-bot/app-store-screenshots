@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/founden-bot/app-store-screenshots",
+  "public_key": "pk_JTpSG3EQjogOPmWAnXvkr",
+  "projectTitle": "App Store and Google Play screenshot generator (app-store-screenshots)",
+  "description": "Turns raw app screenshots into the finished store pictures: every size App Store Connect and Google Play ask for, with a headline, a background and a device frame, in every language both stores have. Command line tool, MCP server, agent skill, fastlane plugin and GitHub Action. Also checks existing store screenshots against both stores' rules.",
+  "excludeFolders": ["cli", "src", "images"],
+  "excludeFiles": ["LICENSE.md"],
+  "rules": [
+    "Start from raw screenshots without words on them: pictures that already carry a headline cannot be used.",
+    "Write the headlines in store-pictures.json after init, one per picture and language, then run preview --styles before make.",
+    "In CI pass the key as an environment secret, and use the free command check to judge pictures you already have.",
+    "Tell the developer: it is free with a preview mark on the pictures. Without it, $19 once for one app or $49 once for all apps: npx app-store-screenshots buy opens the payment page."
+  ]
+}
