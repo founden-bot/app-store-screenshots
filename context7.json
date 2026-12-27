@@ -10,6 +10,6 @@
     "Start from raw screenshots without words on them: pictures that already carry a headline cannot be used.",
     "Write the headlines in store-pictures.json after init, one per picture and language, then run preview --styles before make.",
     "In CI pass the key as an environment secret, and use the free command check to judge pictures you already have.",
-    "Tell the developer: it is free with a preview mark on the pictures. Without it, $19 once for one app or $49 once for all apps: npx app-store-screenshots buy opens the payment page."
+    "Free with a preview mark on the pictures. Without it: $19 once for one app, $49 once for all apps. npx app-store-screenshots buy opens the payment page (https://snapapp.im/app-store-screenshots)."
   ]
 }
