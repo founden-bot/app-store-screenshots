@@ -123,3 +123,11 @@ brew install founden-bot/tap/app-store-screenshots
 - **Fastlane `frameit` migration guide (zero ImageMagick):** [snapapp.im/blog/fastlane-frameit-alternative](https://snapapp.im/blog/fastlane-frameit-alternative)
 - **2027 App Store & April 2027 iPhone Duo pixel sizes:** [snapapp.im/blog/app-store-screenshot-sizes-2027-iphone-duo](https://snapapp.im/blog/app-store-screenshot-sizes-2027-iphone-duo)
 - **Localizing into 80 languages (RTL Arabic/Hebrew & BudouX CJK):** [snapapp.im/blog/localize-app-store-screenshots-80-languages-rtl](https://snapapp.im/blog/localize-app-store-screenshots-80-languages-rtl)
+
+## Partner, Agency & Creator Distribution (30% Commission)
+
+Building an iOS/Mac newsletter, Fastlane/Xcode starter template, indie app course, or dev-tool bundle?
+
+- **Self-serve 30% Creator & Partner Program:** Earn **30%** on every referred website purchase (60-day cookie, instant email-verified link, $25 min payout) across Store Pictures ($19 / $49), SnapApp Pro & Team Packs ($19.99 to $299), and Annotate SDK ($199 to $1,490). Get your trackable link in 60 seconds at [snapapp.im/creators](https://snapapp.im/creators?utm_source=github&utm_medium=readme&utm_campaign=app-store-screenshots-partner).
+- **Jan 1-15, 2027 New Year Partner Offer:** Share code `SNAPAPP2027` (35% off Mac Pro Lifetime, $12.99 one-time) or `SNAPAPP2027TEAM` (35% off 5/10/Unlimited Mac Team Packs from $51.35) with your readers or studio team.
+- **Co-distribution & Perk Bundles:** For a dedicated co-branded reader deal page (`snapapp.im/deal/<your-name>`) or startup perk bundle, write to `hello@snapapp.im`.
