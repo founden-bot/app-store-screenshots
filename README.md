@@ -117,3 +117,9 @@ node cli/build.mjs package   # the npm package, in the folder "package"
 ```sh
 brew install founden-bot/tap/app-store-screenshots
 ```
+## 2027 Guides & Direct License Keys
+
+- **Direct license keys ($19 once per app / $49 once all apps, no subscription):** [snapapp.im/app-store-screenshots#pricing](https://snapapp.im/app-store-screenshots#pricing)
+- **Fastlane `frameit` migration guide (zero ImageMagick):** [snapapp.im/blog/fastlane-frameit-alternative](https://snapapp.im/blog/fastlane-frameit-alternative)
+- **2027 App Store & April 2027 iPhone Duo pixel sizes:** [snapapp.im/blog/app-store-screenshot-sizes-2027-iphone-duo](https://snapapp.im/blog/app-store-screenshot-sizes-2027-iphone-duo)
+- **Localizing into 80 languages (RTL Arabic/Hebrew & BudouX CJK):** [snapapp.im/blog/localize-app-store-screenshots-80-languages-rtl](https://snapapp.im/blog/localize-app-store-screenshots-80-languages-rtl)
